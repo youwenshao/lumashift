@@ -1,4 +1,4 @@
-"""Configuration loader and TOML writer for LumaShift."""
+"""Configuration loader and TOML writer for penumbrad."""
 
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -10,8 +10,8 @@ import tomllib
 def default_install_dir() -> Path:
     local = os.environ.get("LOCALAPPDATA")
     if local:
-        return Path(local) / "LumaShift"
-    return Path.home() / "AppData" / "Local" / "LumaShift"
+        return Path(local) / "penumbrad"
+    return Path.home() / "AppData" / "Local" / "penumbrad"
 
 
 def default_config_path() -> Path:
@@ -134,7 +134,7 @@ def load_config(path: Path | None = None, create_if_missing: bool = True) -> Con
         if create_if_missing:
             save_config(cfg, target)
         return cfg
-    data = tomllib.loads(target.read_text(encoding="utf-8"))
+    data = tomllib.loads(target.read_text(encoding="utf-8-sig"))
     _merge(cfg.location, data.get("location", {}))
     _merge(cfg.solar, data.get("solar", {}))
     _merge(cfg.weather, data.get("weather", {}))
@@ -154,8 +154,8 @@ def _q(s: str) -> str:
 def serialize_config(cfg: Config) -> str:
     b = lambda v: "true" if v else "false"
     return "\n".join([
-        "# LumaShift configuration (pure stdlib TOML)",
-        "# Edit and run `lumashift reload` (or use `lumashift set-location` / `lumashift calibrate`).",
+        "# penumbrad configuration (pure stdlib TOML)",
+        "# Edit and run `penumbrad reload` (or use `penumbrad set-location` / `penumbrad calibrate`).",
         "",
         "[location]",
         f"city = {_q(cfg.location.city)}",

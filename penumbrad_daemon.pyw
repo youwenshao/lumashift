@@ -1,4 +1,4 @@
-"""LumaShift headless Windows 11 daemon (0% idle CPU, ~0.7-2 MB trimmed RAM)."""
+"""penumbrad headless Windows 11 daemon (0% idle CPU, ~2-4 MB trimmed RAM)."""
 
 import ctypes
 from ctypes import wintypes
@@ -13,13 +13,13 @@ ROOT_DIR = Path(__file__).resolve().parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from lumashift.brightness import BrightnessWatcher, read_current_brightness
-from lumashift.config import Config, default_config_path, load_config
-from lumashift.fusion import OverrideReason, SignalSnapshot, evaluate_fusion
-from lumashift.ipc import PipeServer
-from lumashift.power import get_power_status, get_process_memory_mb, idle_seconds, is_fullscreen_or_busy, trim_working_set
-from lumashift.solar import next_solar_transition_secs, solar_elevation_deg, solar_phase_name
-from lumashift.theme import (
+from penumbrad.brightness import BrightnessWatcher, read_current_brightness
+from penumbrad.config import Config, default_config_path, load_config
+from penumbrad.fusion import OverrideReason, SignalSnapshot, evaluate_fusion
+from penumbrad.ipc import PipeServer
+from penumbrad.power import get_power_status, get_process_memory_mb, idle_seconds, is_fullscreen_or_busy, trim_working_set
+from penumbrad.solar import next_solar_transition_secs, solar_elevation_deg, solar_phase_name
+from penumbrad.theme import (
     ThemeStage,
     apply_theme,
     arm_personalize_watch,
@@ -27,9 +27,9 @@ from lumashift.theme import (
     read_current_theme,
     stage_from_flags,
 )
-from lumashift.weather import WeatherReading, fetch_weather
-from lumashift.webcam import WebcamReading, sample_webcam_lux
-from lumashift.win32_types import (
+from penumbrad.weather import WeatherReading, fetch_weather
+from penumbrad.webcam import WebcamReading, sample_webcam_lux
+from penumbrad.win32_types import (
     GUID,
     GUID_ACDC_POWER_SOURCE,
     GUID_BATTERY_PERCENTAGE_REMAINING,
@@ -179,9 +179,9 @@ class DaemonState:
     def _apply_now(self, stage: ThemeStage) -> bool:
         target_flags = stage.flags()
         self.last_written_flags = target_flags
-        self.self_write_until_mono = time.monotonic() + 5.0
+        self.self_write_until_mono = time.monotonic() + 10.0
         changed = apply_theme(stage)
-        self.self_write_until_mono = time.monotonic() + 2.0
+        self.self_write_until_mono = time.monotonic() + 4.0
         self.current_stage = stage
         self.pending_stage = None
         self.pending_since_mono = None
@@ -400,7 +400,7 @@ class DaemonState:
         mem_str = f"{mem[0]:.2f} MB WS / {mem[1]:.2f} MB Private" if mem else "n/a"
         loc_label = self.cfg.location.city or "Unconfigured (timezone estimate)"
         lines = [
-            f"LumaShift Daemon (PID {os.getpid()}) | RAM: {mem_str} | Uptime: {int(time.time() - self.start_unix)}s",
+            f"penumbrad daemon (PID {os.getpid()}) | RAM: {mem_str} | Uptime: {int(time.time() - self.start_unix)}s",
             f"Location: {loc_label} ({self.cfg.location.latitude:.4f}, {self.cfg.location.longitude:.4f}) [configured={self.cfg.location.configured}]",
             f"Active Stage: {self.current_stage.value.upper()} (System={self.current_stage.flags()[0]}, Apps={self.current_stage.flags()[1]})"
             + (f" | Pending: {self.pending_stage.value.upper()}" if self.pending_stage else ""),
@@ -442,7 +442,7 @@ def run_daemon() -> None:
     state = DaemonState(cfg_path)
 
     # Single-instance mutex
-    state.h_mutex = kernel32.CreateMutexW(None, True, "Local\\LumaShiftDaemonMutex")
+    state.h_mutex = kernel32.CreateMutexW(None, True, "Local\\PenumbradDaemonMutex")
     if not state.h_mutex or kernel32.GetLastError() == ERROR_ALREADY_EXISTS:
         return
 
@@ -575,7 +575,7 @@ def run_daemon() -> None:
 
     wndproc_ref = WNDPROC(_wnd_proc)
     hinst = kernel32.GetModuleHandleW(None)
-    cls_name = "LumaShiftMessageWindow"
+    cls_name = "PenumbradMessageWindow"
     wc = WNDCLASSEXW()
     wc.cbSize = ctypes.sizeof(WNDCLASSEXW)
     wc.lpfnWndProc = wndproc_ref
@@ -583,7 +583,7 @@ def run_daemon() -> None:
     wc.lpszClassName = cls_name
     user32.RegisterClassExW(ctypes.byref(wc))
 
-    state.hwnd = user32.CreateWindowExW(0, cls_name, "LumaShift", 0, 0, 0, 0, 0, HWND_MESSAGE, None, hinst, None)
+    state.hwnd = user32.CreateWindowExW(0, cls_name, "penumbrad", 0, 0, 0, 0, 0, HWND_MESSAGE, None, hinst, None)
     if not state.hwnd:
         return
 

@@ -111,6 +111,10 @@ IID_IWbemServices = GUID.from_str("9556DC99-828C-11CF-A37E-00AA003240C7")
 IID_IEnumWbemClassObject = GUID.from_str("027947E1-D731-11CE-A357-000000000001")
 IID_IWbemClassObject = GUID.from_str("DC12A681-737F-11CF-884D-00AA004B2E24")
 
+# Theme Manager 2 GUIDs
+CLSID_ThemeManager2 = GUID.from_str("9324DA94-50EC-4A14-A770-E90CA03E7C8F")
+IID_IThemeManager2 = GUID.from_str("C1E8C83E-845D-4D95-81DB-E283FDFFC000")
+
 
 def com_call(obj_ptr: int, vtbl_index: int, restype, argtypes, *args):
     """Invoke a COM virtual method by vtable slot index on a raw interface pointer."""
@@ -411,6 +415,12 @@ user32.GetWindowRect.restype = wintypes.BOOL
 
 user32.GetClassNameW.argtypes = [HWND, wintypes.LPWSTR, ctypes.c_int]
 user32.GetClassNameW.restype = ctypes.c_int
+
+user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+user32.FindWindowW.restype = HWND
+
+user32.FindWindowExW.argtypes = [HWND, HWND, wintypes.LPCWSTR, wintypes.LPCWSTR]
+user32.FindWindowExW.restype = HWND
 
 user32.MonitorFromWindow.argtypes = [HWND, wintypes.DWORD]
 user32.MonitorFromWindow.restype = HANDLE

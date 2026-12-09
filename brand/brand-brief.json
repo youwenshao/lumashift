@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.2",
+  "project": {
+    "name": "penumbrad",
+    "former_working_name": "Lumashift",
+    "alt_names_considered": ["photolatch", "solhyst", "lumahyst"],
+    "tagline": "Science-backed, zero-dependency adaptive Light / Twilight / Dark engine for Windows 11.",
+    "anti_hype_hook": "Pure Python 3.12 stdlib. 5-signal sensor fusion. 3-stage Schmitt-trigger hysteresis. Zero unsigned binaries.",
+    "repo_role": ["craft_signal", "developer_primitive"],
+    "platform": "Windows 11 (Smart App Control compatible)"
+  },
+  "core_mechanics": {
+    "runtime": "pythonw.exe -S + ctypes (Win32, COM, MediaFoundation, WMI, WinHTTP)",
+    "signals": [
+      "Offline NOAA solar elevation + SetWaitableTimerEx kernel timers",
+      "Open-Meteo daytime-only cloud cover and shortwave irradiance (0 requests at night)",
+      "Webcam Y-plane APEX photometry (face-glare masked, screen-glow subtracted, privacy/shutter/battery aware)",
+      "Event-driven WmiMonitorBrightnessEvent manual nudge proxy (0% idle CPU)",
+      "OLED battery guard (Energy Saver or under 30% charge)"
+    ],
+    "states": [
+      { "id": "light", "system": 1, "apps": 1, "surface": "#F7F6F2" },
+      { "id": "twilight", "system": 0, "apps": 1, "surface": "#FF9F1C" },
+      { "id": "dark", "system": 0, "apps": 0, "surface": "#0D0E11" }
+    ],
+    "hysteresis": {
+      "twilight_to_dark": 0.34,
+      "dark_to_twilight": 0.44,
+      "light_to_twilight": 0.62,
+      "twilight_to_light": 0.72,
+      "note": "Score in [0.34, 0.44] holds Dark or Twilight. Score in [0.62, 0.72] holds Twilight or Light. The held state depends on the side you entered from."
+    },
+    "ux_guarantees": [
+      "3-stage Schmitt-trigger hysteresis (zero flapping)",
+      "Deferred repaints during active input (GetLastInputInfo) or fullscreen/presentation mode",
+      "Applies pending changes on lock/unlock; honors manual overrides until next solar phase",
+      "Win+Alt+D cycle (Light -> Twilight -> Dark -> Auto) and agent-friendly named-pipe IPC CLI"
+    ]
+  },
+  "audience": {
+    "primary": "Windows 11 power users, systems engineers, and AI-agent workflow builders tired of late-night light-mode flashbangs",
+    "status_quo_enemies": [
+      "Permanent blinding light mode on Windows 11",
+      "Naive sunrise/sunset clocks blind to overcast skies, dark rooms, and OLED battery drain",
+      "Heavy .NET/Electron runtimes and unsigned binaries blocked by Smart App Control"
+    ],
+    "voice": "Deadpan, engineering-grade, zero marketing fluff, empirical telemetry over adjectives"
+  },
+  "visual_system": {
+    "canvas_ratio": "2:1",
+    "export_dimensions": { "readme_2x": "2560x1280", "og_card": "1200x630" },
+    "dual_theme_support": true,
+    "tokens": {
+      "bg_dark": "#0D0E11",
+      "bg_light": "#F7F6F2",
+      "ink_dark": "#EAE8E1",
+      "ink_light": "#141519",
+      "accent_twilight": "#FF9F1C",
+      "accent_telemetry": "#5B8DEF",
+      "hairline_dark": "#262830",
+      "hairline_light": "#DEDBD2"
+    },
+    "typography": {
+      "display": "Instrument Sans",
+      "mono": "JetBrains Mono"
+    },
+    "hard_rules": [
+      "One picture. The frame is a receiving surface filled by a penumbra. Umbra, unresolved deadbands, and the lit field are regions of that surface.",
+      "Deadband edges are luminance thresholds 0.34, 0.44, 0.62, and 0.72, never fractions of banner width.",
+      "Bayer quantization lives inside the deadbands, where the daemon has not committed. Committed regions stay quiet.",
+      "Amber #FF9F1C is a single contour on the rising dark-to-twilight release at luminance 0.44. It is not a band, a badge, or a glow.",
+      "Type is the wordmark and one telemetry line, set parallel to the occluder on the lit side of the upper deadband. No eyebrow, footer, feature grid, state badge, or second chart.",
+      "Dark and light are two exposures of the same boundaries. Light mode does not paint a paper panel over part of a dark plate.",
+      "Diffusion may supply a full-frame photograph of the receiving surface only. It does not set type, screens, contours, or a reserved void."
+    ]
+  },
+  "picture": {
+    "id": "penumbra",
+    "subject": "Extended circular source, straight occluder touching the wall off-frame, penumbra opening across the whole receiving surface.",
+    "pipeline": ["constructive_penumbra_shader", "swiss_caption_on_the_edge"],
+    "geometry": {
+      "contact_uv": [-0.08, 0.92],
+      "direction_plane": [1.62, -0.46],
+      "spread": 0.5,
+      "type_along": 0.46,
+      "type_across": 0.5,
+      "amber_isoline": 0.44,
+      "deadbands": [[0.34, 0.44], [0.62, 0.72]]
+    },
+    "plate_shot": {
+      "status": "unused_unless_constructive_picture_fails",
+      "brief": "A plaster wall fills the frame. Off camera left, a matte card touches the wall and lifts away toward the right, so its shadow is sharp where it enters and opens into a wide partial shade. One large warm source, no second light. Camera at chest height, wall parallel enough that the surface stays in focus edge to edge. The shadow crosses the entire frame. No object in the center, no figure, no lens, no plinth, no empty half, no text."
+    },
+    "rejection_tests": [
+      "The right half is empty, a flat fill, or a text column.",
+      "The subject is a stock prop: sphere, astrolabe, knurled lens, jacketed figure, glowing cube.",
+      "Swapping the left image would leave the poster intact.",
+      "Amber is a highlight, a badge, or a vertical band rather than light on one boundary.",
+      "A label repeats a fact the picture already shows.",
+      "Dark and light differ by a sidebar color swap.",
+      "At 320px the frame reads as a product photo plus a wordmark rather than a shadow with a threshold."
+    ]
+  }
+}

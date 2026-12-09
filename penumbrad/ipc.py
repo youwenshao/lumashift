@@ -1,4 +1,4 @@
-"""Zero-dependency Windows Named Pipe IPC (\\\\.\\pipe\\LumaShiftIPC)."""
+"""Zero-dependency Windows Named Pipe IPC (\\\\.\\pipe\\PenumbradIPC)."""
 
 import ctypes
 from ctypes import wintypes
@@ -14,7 +14,7 @@ from .win32_types import (
     kernel32,
 )
 
-PIPE_NAME = r"\\.\pipe\LumaShiftIPC"
+PIPE_NAME = r"\\.\pipe\PenumbradIPC"
 PIPE_ACCESS_DUPLEX = 0x00000003
 PIPE_TYPE_BYTE = 0x00000000
 PIPE_READMODE_BYTE = 0x00000000
@@ -26,7 +26,7 @@ OPEN_EXISTING = 3
 
 
 def send_command(command: str, timeout_ms: int = 4000) -> str | None:
-    """Connect to running LumaShift daemon over Named Pipe, send command, return reply."""
+    """Connect to running penumbrad daemon over Named Pipe, send command, return reply."""
     for _ in range(3):
         h_pipe = kernel32.CreateFileW(
             PIPE_NAME,
@@ -79,7 +79,7 @@ class PipeServer:
     def __init__(self, handler: Callable[[str], str]) -> None:
         self._handler = handler
         self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._serve, name="LumaShiftPipe", daemon=True)
+        self._thread = threading.Thread(target=self._serve, name="PenumbradPipe", daemon=True)
 
     def start(self) -> None:
         self._thread.start()

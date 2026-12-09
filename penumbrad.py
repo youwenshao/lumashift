@@ -1,4 +1,4 @@
-"""LumaShift CLI: status, manual overrides, webcam photometry test/calibration, and install."""
+"""penumbrad CLI: status, manual overrides, webcam photometry test/calibration, and install."""
 
 import math
 from pathlib import Path
@@ -9,15 +9,15 @@ ROOT_DIR = Path(__file__).resolve().parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from lumashift.brightness import read_current_brightness
-from lumashift.config import default_config_path, load_config, save_config
-from lumashift.fusion import SignalSnapshot, evaluate_fusion
-from lumashift.ipc import send_command
-from lumashift.power import get_power_status
-from lumashift.scheduler import install_lumashift, start_daemon, stop_daemon, uninstall_lumashift
-from lumashift.theme import ThemeStage, apply_theme, read_current_theme, stage_from_flags
-from lumashift.weather import fetch_weather, geocode_city
-from lumashift.webcam import sample_webcam_lux
+from penumbrad.brightness import read_current_brightness
+from penumbrad.config import default_config_path, load_config, save_config
+from penumbrad.fusion import SignalSnapshot, evaluate_fusion
+from penumbrad.ipc import send_command
+from penumbrad.power import get_power_status
+from penumbrad.scheduler import install_penumbrad, start_daemon, stop_daemon, uninstall_penumbrad
+from penumbrad.theme import ThemeStage, apply_theme, read_current_theme, stage_from_flags
+from penumbrad.weather import fetch_weather, geocode_city
+from penumbrad.webcam import sample_webcam_lux
 
 
 def _cmd_status() -> int:
@@ -44,7 +44,7 @@ def _cmd_status() -> int:
         cfg,
         stage,
     )
-    print("LumaShift Daemon: NOT RUNNING (showing one-shot diagnostics)")
+    print("penumbrad daemon: NOT RUNNING (showing one-shot diagnostics)")
     print(f"Location: {cfg.location.city or 'Unconfigured'} ({cfg.location.latitude:.4f}, {cfg.location.longitude:.4f})")
     print(f"Active Stage: {stage.value.upper()} | Fused Target: {bd.target_stage.value.upper()} ({bd.fused_score:.3f})")
     print(f"Solar: {bd.solar_elev_deg:+.2f} deg ({bd.solar_phase}) | Brightness: {bri}% | Power: {'AC' if pwr.on_ac else 'Battery'} {pwr.battery_pct}%")
@@ -99,7 +99,7 @@ def _cmd_calibrate(args: list[str]) -> int:
     if "--lux" in args:
         idx = args.index("--lux")
         if idx + 1 >= len(args):
-            print("Usage: lumashift calibrate [--lux <N>]")
+            print("Usage: penumbrad calibrate [--lux <N>]")
             return 2
         target_lux = max(5.0, float(args[idx + 1]))
 
@@ -128,7 +128,7 @@ def _cmd_set_location(args: list[str]) -> int:
     if "--city" in args:
         idx = args.index("--city")
         if idx + 1 >= len(args):
-            print('Usage: lumashift set-location --city "City Name"')
+            print('Usage: penumbrad set-location --city "City Name"')
             return 2
         city_query = args[idx + 1]
         hit = geocode_city(city_query)
@@ -148,7 +148,7 @@ def _cmd_set_location(args: list[str]) -> int:
         cfg.location.longitude = round(lon, 4)
         cfg.location.configured = True
     else:
-        print('Usage: lumashift set-location --city "Shanghai" OR --lat 31.23 --lon 121.47')
+        print('Usage: penumbrad set-location --city "Hong Kong" OR --lat 22.28 --lon 114.17')
         return 2
 
     save_config(cfg)
@@ -161,14 +161,14 @@ def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if not args or args[0] in ("-h", "--help", "help"):
         print(
-            "LumaShift CLI\n"
+            "penumbrad CLI\n"
             "  status                 Show live signal breakdown & daemon RAM\n"
             "  toggle | light | twilight | dark | auto\n"
-            "  sample-lux             Run one-shot ThinkPad webcam APEX lux test\n"
+            "  sample-lux             Run one-shot webcam APEX lux diagnostic\n"
             "  calibrate [--lux 150]  Calibrate webcam lux constant to current room\n"
             '  set-location --city "..." | --lat <F> --lon <F>\n'
-            "  install                Install to %LOCALAPPDATA%\\LumaShift + logon task\n"
-            "  uninstall [--purge]    Remove task & binaries (--purge deletes config)\n"
+            "  install                Install to %LOCALAPPDATA%\\penumbrad + autostart\n"
+            "  uninstall [--purge]    Remove autostart & installed files (--purge deletes config)\n"
             "  start | stop | reload  Control background daemon"
         )
         return 0
@@ -185,27 +185,27 @@ def main(argv: list[str] | None = None) -> int:
     if cmd == "set-location":
         return _cmd_set_location(args[1:])
     if cmd == "install":
-        info = install_lumashift(ROOT_DIR)
+        info = install_penumbrad(ROOT_DIR)
         print(
-            f"Installed LumaShift -> {info['install_dir']}\n"
+            f"Installed penumbrad -> {info['install_dir']}\n"
             f"Config: {info['config_path']}\n"
             f"Autostart: {info['autostart']} (Daemon PID {info['daemon_pid']})"
         )
         return 0
     if cmd == "uninstall":
-        uninstall_lumashift(purge=("--purge" in args[1:]))
-        print("Uninstalled LumaShift.")
+        uninstall_penumbrad(purge=("--purge" in args[1:]))
+        print("Uninstalled penumbrad.")
         return 0
     if cmd == "start":
         pid = start_daemon()
-        print(f"Started LumaShift daemon (PID {pid}).")
+        print(f"Started penumbrad daemon (PID {pid}).")
         return 0
     if cmd == "stop":
         stopped = stop_daemon()
-        print("Stopped LumaShift daemon." if stopped else "LumaShift daemon was not running.")
+        print("Stopped penumbrad daemon." if stopped else "penumbrad daemon was not running.")
         return 0
     if cmd == "reload":
-        print(send_command("RELOAD") or "LumaShift daemon is not running.", end="")
+        print(send_command("RELOAD") or "penumbrad daemon is not running.", end="")
         return 0
 
     print(f"Unknown command: {cmd!r}")

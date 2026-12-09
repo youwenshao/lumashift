@@ -14,7 +14,7 @@ from .config import Config, default_install_dir, load_config, save_config
 from .ipc import send_command
 from .win32_types import user32
 
-TASK_NAME = "LumaShift"
+TASK_NAME = "penumbrad"
 RUN_SUBKEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 HWND_BROADCAST = ctypes.c_void_p(0xFFFF)
 WM_SETTINGCHANGE = 0x001A
@@ -95,7 +95,7 @@ def build_task_xml(pythonw: Path, daemon_script: Path) -> str:
     return f"""<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>LumaShift adaptive theme switcher daemon</Description>
+    <Description>penumbrad adaptive Light / Twilight / Dark daemon</Description>
   </RegistrationInfo>
   <Triggers>
     <LogonTrigger>
@@ -153,7 +153,7 @@ def stop_daemon(wait_secs: float = 3.0) -> bool:
 def start_daemon(install_dir: Path | None = None) -> int:
     dest = install_dir or default_install_dir()
     _, pyw = python_exe_paths()
-    daemon_pyw = dest / "lumashiftd.pyw"
+    daemon_pyw = dest / "penumbrad_daemon.pyw"
     try:
         proc = subprocess.Popen(
             [str(pyw), "-S", str(daemon_pyw)],
@@ -171,26 +171,26 @@ def start_daemon(install_dir: Path | None = None) -> int:
     return proc.pid
 
 
-def install_lumashift(source_root: Path) -> dict[str, str]:
+def install_penumbrad(source_root: Path) -> dict[str, str]:
     dest = default_install_dir()
     dest.mkdir(parents=True, exist_ok=True)
     stop_daemon()
 
-    pkg_dst = dest / "lumashift"
+    pkg_dst = dest / "penumbrad"
     if pkg_dst.exists():
         shutil.rmtree(pkg_dst)
     shutil.copytree(
-        source_root / "lumashift",
+        source_root / "penumbrad",
         pkg_dst,
         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
     )
-    shutil.copy2(source_root / "lumashiftd.pyw", dest / "lumashiftd.pyw")
-    shutil.copy2(source_root / "lumashift.py", dest / "lumashift.py")
+    shutil.copy2(source_root / "penumbrad_daemon.pyw", dest / "penumbrad_daemon.pyw")
+    shutil.copy2(source_root / "penumbrad.py", dest / "penumbrad.py")
 
     py, pyw = python_exe_paths()
-    cmd_path = dest / "lumashift.cmd"
+    cmd_path = dest / "penumbrad.cmd"
     cmd_path.write_text(
-        f'@echo off\r\n"{py}" -S "{dest / "lumashift.py"}" %*\r\n',
+        f'@echo off\r\n"{py}" -S "{dest / "penumbrad.py"}" %*\r\n',
         encoding="utf-8",
     )
 
@@ -202,7 +202,7 @@ def install_lumashift(source_root: Path) -> dict[str, str]:
 
     path_added = ensure_user_path(dest, remove=False)
 
-    daemon_pyw = dest / "lumashiftd.pyw"
+    daemon_pyw = dest / "penumbrad_daemon.pyw"
     xml_text = build_task_xml(pyw, daemon_pyw)
     with tempfile.NamedTemporaryFile("w", suffix=".xml", encoding="utf-16", delete=False) as tf:
         tf.write(xml_text)
@@ -234,7 +234,7 @@ def install_lumashift(source_root: Path) -> dict[str, str]:
     }
 
 
-def uninstall_lumashift(purge: bool = False) -> None:
+def uninstall_penumbrad(purge: bool = False) -> None:
     dest = default_install_dir()
     stop_daemon()
     subprocess.run(
@@ -244,12 +244,12 @@ def uninstall_lumashift(purge: bool = False) -> None:
         creationflags=CREATE_NO_WINDOW,
     )
     _, pyw = python_exe_paths()
-    _set_run_key(pyw, dest / "lumashiftd.pyw", remove=True)
+    _set_run_key(pyw, dest / "penumbrad_daemon.pyw", remove=True)
     ensure_user_path(dest, remove=True)
     if purge and dest.exists():
         shutil.rmtree(dest, ignore_errors=True)
     elif dest.exists():
-        for name in ("lumashift", "lumashiftd.pyw", "lumashift.py", "lumashift.cmd"):
+        for name in ("penumbrad", "penumbrad_daemon.pyw", "penumbrad.py", "penumbrad.cmd", "themes"):
             p = dest / name
             if p.is_dir():
                 shutil.rmtree(p, ignore_errors=True)

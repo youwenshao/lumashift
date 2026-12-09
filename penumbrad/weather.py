@@ -32,7 +32,7 @@ def winhttp_get(host: str, path: str, timeout_ms: int = 3000) -> bytes:
     h_request = None
     try:
         h_session = winhttp.WinHttpOpen(
-            "LumaShift/1.0",
+            "penumbrad/1.0",
             WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
             None,
             None,
@@ -40,7 +40,7 @@ def winhttp_get(host: str, path: str, timeout_ms: int = 3000) -> bytes:
         )
         if not h_session:
             h_session = winhttp.WinHttpOpen(
-                "LumaShift/1.0",
+                "penumbrad/1.0",
                 WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
                 None,
                 None,
