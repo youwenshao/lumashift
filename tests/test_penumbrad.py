@@ -228,7 +228,7 @@ class TestPenumbrad(unittest.TestCase):
             self.assertTrue(theme_mod.apply_theme(ThemeStage.TWILIGHT))
             mock_tm2.assert_called_once_with(dummy_path, THEME_APPLY_FLAGS)
             mock_reg.assert_not_called()
-            mock_bcast.assert_called_once()
+            mock_bcast.assert_not_called()
 
         # 3. Retry without THEME_APPLY_IGNORE_COLOR if first AddAndSelectTheme leaves flags unchanged
         with (
@@ -246,7 +246,7 @@ class TestPenumbrad(unittest.TestCase):
                 (dummy_path, THEME_APPLY_FLAGS & ~THEME_APPLY_IGNORE_COLOR),
             )
             mock_reg.assert_not_called()
-            mock_bcast.assert_called_once()
+            mock_bcast.assert_not_called()
 
         # 4. Fallback writes registry flags and broadcasts when IThemeManager2 fails
         with (

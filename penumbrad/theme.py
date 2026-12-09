@@ -506,7 +506,7 @@ def apply_theme(stage: ThemeStage, force: bool = False) -> bool:
 
     if read_current_theme() != (target_sys, target_apps):
         _write_personalize_flags(target_sys, target_apps)
-    _broadcast_theme_change()
+        _broadcast_theme_change()
 
     return True
 
